@@ -35,6 +35,7 @@ export default function Login({ status, canResetPassword }: LoginProps) {
                                     autoFocus
                                     tabIndex={1}
                                     autoComplete="email"
+                                    defaultValue={"mugerwa@laravel.com"}
                                     placeholder="email@example.com"
                                 />
                                 <InputError message={errors.email} />
@@ -57,6 +58,7 @@ export default function Login({ status, canResetPassword }: LoginProps) {
                                     tabIndex={2}
                                     autoComplete="current-password"
                                     placeholder="Password"
+                                    defaultValue={"laravel@256"}
                                 />
                                 <InputError message={errors.password} />
                             </div>

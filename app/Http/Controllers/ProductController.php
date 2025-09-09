@@ -2,7 +2,9 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Resources\CategoryResource;
 use App\Http\Resources\ProductResource;
+use App\Models\Category;
 use App\Models\Product;
 use Illuminate\Http\Request;
 
@@ -11,34 +13,41 @@ use PhpParser\Node\Stmt\TryCatch;
 
 class ProductController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
-        $products =ProductResource::collection(Product::latest()->get());
-        return Inertia::render('Products/Index', compact('products'));
+        // if ($request->query) {
+        //     $products =ProductResource::collection(Product::where('name', 'like', '%' . $request->query . '%')->get());
+        // } else {
+            $products = ProductResource::collection(Product::with('category')->latest()->cursorPaginate(10));
+        // }
+
+        return Inertia::render('Products/Index', [
+            'products' => $products,
+            'categories' => CategoryResource::collection(Category::latest()->get())
+        ]);
     }
     public function store(Request $request)
     {
+
         $request->validate([
             'name' => 'required|unique:products,name',
-            'price' =>'required'
+            'price' => 'required'
         ]);
-        // ($request->price);
 
-      Product::create([
-            'name' => $request->name,
-            'price' =>str_replace(',','',$request->price)
-        ]);
-        return to_route('products.index');
+        try {
+            Product::create([
+                'name' => $request->name,
+                'price' => str_replace(',', '', $request->price),
+                'original_price' => str_replace(',', '', $request->original_price),
+                'colors' => $request->colors,
+                'features' => explode(',', $request->features),
+                'is_featured' => $request->is_featured ? 1 : 0,
+                'category_id' => decrypt($request->category_id),
+                'description' => $request->description
+            ]);
+            return to_route('products.index');
+        } catch (\Exception $th) {
+            dd($th->getMessage());
+        }
     }
-    public function show($productId)
-    {
-        try{
-        $product = Product::findOrFail(decrypt($productId));
-        return Inertia::render('Products/Index', [
-            'product' => $product,
-        ]);
-    }catch(\Exception $e){
-        return Inertia::render('Products/Index');
-    }
-}
 }

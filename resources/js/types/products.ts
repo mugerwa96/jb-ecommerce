@@ -1,3 +1,5 @@
+import { CategoryProps } from "./categories";
+
 export interface SimilarProduct {
   id: string;
   name: string;
@@ -11,20 +13,21 @@ export interface Product {
   name: string;
   price: number;
   image:string;
-  category:string;
-  originalPrice?: number;
+  original_price: number;
   rating: number;
   reviewCount: number;
   description: string;
   features: string;
   images: string[];
-//   colors: {
-//     name: string;
-//     value: string;
-//   }[];
-//   sizes: string[];
-//   inStock: boolean;
-  status:string
+  status:string;
+  in_stock:number;
+  category:CategoryProps,
+  is_featured:boolean,
+  created_at:string
+  colors:string;
+}
+export interface Products{
+    data:Product[]
 }
 export interface RecentSalesProps{
         id: number;

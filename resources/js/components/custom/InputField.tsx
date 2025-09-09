@@ -6,7 +6,6 @@ interface InputProps {
     label: string;
     type?: string;
     required?: boolean;
-    autoFocus?: boolean;
     tabIndex?: number;
     autoComplete?: string;
     name: string;
@@ -18,8 +17,7 @@ const InputField = ({
     label,
     type = "text",
     required = true,
-    autoFocus=false,
-    tabIndex,
+    tabIndex=-1,
     autoComplete,
     name,
     placeholder,
@@ -42,7 +40,6 @@ const InputField = ({
                 id={name}
                 type={type}
                 required={required}
-                autoFocus={autoFocus}
                 tabIndex={tabIndex}
                 autoComplete={autoComplete}
                 name={name}

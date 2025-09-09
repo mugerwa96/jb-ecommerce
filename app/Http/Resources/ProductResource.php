@@ -2,6 +2,7 @@
 
 namespace App\Http\Resources;
 
+use App\Models\Category;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -15,10 +16,17 @@ class ProductResource extends JsonResource
     public function toArray(Request $request): array
     {
         return [
-            'id' =>encrypt($this->id),
-            'name' =>ucfirst($this->name),
-            'price' =>number_format($this->price),
-            'created_at' =>$this->created_at->format('D,d/m/Y')
+            'id' => $this->id,
+            'name' => ucfirst($this->name),
+            'price' => number_format($this->price),
+            'original_price'=>number_format($this->original_price),
+            'category' => [
+                'id' => $this->category->id,
+                'name' => ucfirst($this->category->name)
+            ],
+            'in_stock' => $this->in_stock,
+            'is_featured' =>$this->is_featured,
+            'created_at' => $this->created_at->format('D,d/m/Y')
         ];
     }
 }

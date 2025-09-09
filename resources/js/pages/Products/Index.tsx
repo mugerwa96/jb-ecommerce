@@ -1,6 +1,6 @@
 import AppLayout from '@/layouts/app-layout'
 import { BreadcrumbItem } from '@/types';
-import { Form, Head, router } from '@inertiajs/react'
+import { Form, Head, Link, router, usePage } from '@inertiajs/react'
 
 import {
     Package2,
@@ -12,6 +12,9 @@ import {
     ChevronDown,
     MoreHorizontal,
     LoaderCircle,
+    ArrowLeft,
+    Plus,
+    PlusCircle,
 } from "lucide-react";
 import {
     Card,
@@ -41,37 +44,36 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { formatCurrency } from '@/components/backend/dashboard/AnalyticsCard';
-import { AddProductDialog, EditProductDialog } from './partials/product-partials';
-import { Product } from '@/types/products';
+import { CreateDialog, EditDialog } from './partials/product-partials';
+import { Product, Products } from '@/types/products';
 import { useEffect, useState } from 'react';
 import { show } from '@/actions/App/Http/Controllers/ProductController';
 import { index } from '@/routes/products';
+import { CategoryProps } from '@/types/categories';
+import PrimaryButton from '@/components/custom/PrimaryButton';
 
 // Edit Product
 
-const Index = ({ products }: { products: Product }) => {
+const Index = ({ products, categories }: { products: Products, categories: CategoryProps[] }) => {
+
+    const [openDialog, setOpenDialog] = useState(false);
+    // Edit product
+    const [product, setProduct] = useState<Product>();
     const [openEditDialog, setOpenEditDialog] = useState(false);
-    const [fetchedProduct, setFetchedProduct] = useState<Product>()
 
-    const handleOpenEditDialog = (productId: number) => {
-
-        router.visit(show(productId), {
-            preserveScroll: true,
-            preserveState: true,
-
-             only: ['product'],
-            onSuccess: (page: any) => {
-                setFetchedProduct(page.props.product);
-                setOpenEditDialog(true);
-            }
+    // handle search
+    const handleSearch = (e: any) => {;
+        router.get('/products', {
+            query: e.target.value,
         });
 
+
+    }
+    const handleEditDialog = (product: Product) => {
+        setProduct(product);
+        setOpenEditDialog(true);
     }
 
-
-    const closeEditDialog = () => {
-        setOpenEditDialog(false);
-    }
     const breadcrumbs: BreadcrumbItem[] = [
         {
             title: 'Products',
@@ -92,9 +94,10 @@ const Index = ({ products }: { products: Product }) => {
                                     <Input
                                         placeholder="Search products..."
                                         className="pl-8 w-64"
+                                        onChange={(e) => handleSearch(e)}
                                     />
                                 </div>
-                                <AddProductDialog />
+                                <PrimaryButton onClick={() => setOpenDialog(true)} icon={<PlusCircle />}>Add Product</PrimaryButton>
                             </div>
                         </div>
                         <CardDescription>A list of your recent products</CardDescription>
@@ -104,35 +107,40 @@ const Index = ({ products }: { products: Product }) => {
                             <TableHeader>
                                 <TableRow>
                                     <TableHead>Id</TableHead>
+                                    <TableHead>Image</TableHead>
                                     <TableHead>Product</TableHead>
                                     <TableHead>Price</TableHead>
                                     <TableHead>Category</TableHead>
                                     <TableHead>Stock</TableHead>
-                                    <TableHead>Status</TableHead>
                                     <TableHead>Added on</TableHead>
+                                    <TableHead>Status</TableHead>
                                 </TableRow>
                             </TableHeader>
                             <TableBody>
 
-                                {products.data.map((product:Product,index:number ) => (
+                                {products.data?.map((product: Product, index: number) => (
                                     <TableRow key={product.id}>
-                                         <TableCell>{index+1}</TableCell>
-                                        <TableCell>{product.name}</TableCell>
+                                        <TableCell>{index + 1}</TableCell>
+                                        <TableCell>
+                                            <div className='size-4 flex justify-center items-center rounded-full bg-orange-800 p-4 text-white'>
+                                                {product.name.slice(0, 1)}
+                                            </div>
+                                        </TableCell>
+                                        <TableCell>{product.name.slice(0, 10)}</TableCell>
                                         <TableCell>{product.price}</TableCell>
-                                        <TableCell>{product.stock}</TableCell>
+                                        <TableCell>{product.category.name}</TableCell>
                                         <TableCell>
                                             <Badge
                                                 className={
-                                                    product.status === "In Stock"
+                                                    product.in_stock >= 1
                                                         ? "bg-green-100 text-green-800 hover:bg-green-100"
-                                                        : product.status === "Low Stock"
-                                                            ? "bg-yellow-100 text-yellow-800 hover:bg-yellow-100"
-                                                            : "bg-red-100 text-red-800 hover:bg-red-100"
+                                                        : "bg-red-100 text-red-800 hover:bg-red-100"
                                                 }
                                             >
-                                                {product.status}
+                                                {product.in_stock ? 'In Stock' : 'Out of Stock'}
                                             </Badge>
                                         </TableCell>
+                                        <TableCell>{product.created_at}</TableCell>
                                         <TableCell>
                                             <DropdownMenu>
                                                 <DropdownMenuTrigger asChild>
@@ -142,7 +150,7 @@ const Index = ({ products }: { products: Product }) => {
                                                 </DropdownMenuTrigger>
                                                 <DropdownMenuContent align="end">
                                                     <DropdownMenuLabel>Actions</DropdownMenuLabel>
-                                                    <DropdownMenuItem onClick={() => handleOpenEditDialog(product.id)}>
+                                                    <DropdownMenuItem onClick={() => handleEditDialog(product)} >
                                                         Edit
                                                     </DropdownMenuItem>
                                                     <DropdownMenuItem>View details</DropdownMenuItem>
@@ -153,28 +161,26 @@ const Index = ({ products }: { products: Product }) => {
                                                 </DropdownMenuContent>
                                             </DropdownMenu>
                                         </TableCell>
-                                        <TableCell>{product.created_at}</TableCell>
+
                                     </TableRow>
                                 ))}
                             </TableBody>
                         </Table>
                     </CardContent>
                     <CardFooter className="flex justify-between">
-                        <div className="text-sm text-gray-500">
-                            Showing 5 of {12} products
-                        </div>
-                        <div className="flex gap-2">
-                            <Button variant="outline" size="sm" disabled>
-                                Previous
-                            </Button>
-                            <Button variant="outline" size="sm">
-                                Next
-                            </Button>
+                        <div className="flex gap-2 justify-end w-full">
+                            {/* <Link href={products.links.prev} disabled={!products.links.prev}>
+                                <Button>Prev<ArrowLeft /></Button>
+                            </Link>
+                            <Link href={products.links.next}>
+                                <Button  disabled={!products.links.next}>Next<ArrowRight /></Button>
+                            </Link> */}
                         </div>
                     </CardFooter>
                 </Card>
                 {/* partials */}
-                <EditProductDialog product={fetchedProduct}   onOpenChange={closeEditDialog} onSuccess={closeEditDialog} open={openEditDialog} />
+                <CreateDialog onOpenChange={() => setOpenDialog(false)} open={openDialog} categories={categories} />
+                <EditDialog onOpenChange={() => setOpenEditDialog(false)} open={openEditDialog} product={product} categories={categories} />
             </div>
         </AppLayout>
     )

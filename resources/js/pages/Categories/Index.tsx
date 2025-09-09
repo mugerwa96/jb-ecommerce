@@ -1,6 +1,6 @@
 import AppLayout from '@/layouts/app-layout'
 import { BreadcrumbItem } from '@/types';
-import { Head } from '@inertiajs/react'
+import { Head, usePage } from '@inertiajs/react'
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
@@ -38,7 +38,21 @@ import {
     DropdownMenuItem,
     DropdownMenuSeparator,
 } from "@/components/ui/dropdown-menu";
+import {
+    Drawer,
+    DrawerClose,
+    DrawerContent,
+    DrawerDescription,
+    DrawerFooter,
+    DrawerHeader,
+    DrawerTitle,
+    DrawerTrigger,
+} from "@/components/ui/drawer"
 import { formatCurrency } from '@/components/backend/dashboard/AnalyticsCard';
+import { useState } from 'react';
+import { AddCategoryDialog, EditCategoryDialog } from './partials/category-partials';
+import { CategoryProps } from '@/types/categories';
+import { NumberFormatter } from '@/helpers';
 const recentProducts = [
     {
         id: 1,
@@ -87,13 +101,33 @@ const recentProducts = [
     },
 ];
 
-const Index = () => {
+const Index = ({ categories }: { categories: CategoryProps }) => {
+    const {appUrl} =usePage().props;
+    const [openDialog, setOpenDialog] = useState(false);
+    const handleOpenDialog = () => {
+        setOpenDialog(true);
+    }
+    const closeDialog = () => {
+        setOpenDialog(false);
+    }
+    // Edit
+    const [openEditDialog, setOpenEditDialog] = useState(false);
+    const [category, setCategory] = useState<CategoryProps>({});
+    const handleOpenEditDialog = (category: CategoryProps) => {
+        setCategory(category);
+        setOpenEditDialog(true);
+    }
+    const closeEditDialog = () => {
+        setOpenEditDialog(false);
+    }
     const breadcrumbs: BreadcrumbItem[] = [
         {
             title: 'Categories',
             href: '/categories',
         },
     ];
+
+
     return (
         <AppLayout breadcrumbs={breadcrumbs}>
             <Head title="Categories" />
@@ -102,7 +136,7 @@ const Index = () => {
                     <Card>
                         <CardHeader className="pb-2">
                             <div className="flex items-center justify-between">
-                                <CardTitle>Recent Products</CardTitle>
+                                <CardTitle>Categories</CardTitle>
                                 <div className="flex gap-2">
                                     <div className="relative">
                                         <Search className="absolute left-2 top-2.5 h-4 w-4 text-gray-500" />
@@ -111,52 +145,36 @@ const Index = () => {
                                             className="pl-8 w-64"
                                         />
                                     </div>
-                                    <Button>Add Product</Button>
+                                    <Button onClick={handleOpenDialog}>Add Category</Button>
                                 </div>
                             </div>
-                            <CardDescription>A list of your recent products</CardDescription>
+                            <CardDescription>A list of your recent categories</CardDescription>
                         </CardHeader>
                         <CardContent>
                             <Table>
                                 <TableHeader>
                                     <TableRow>
-                                        <TableHead>Product</TableHead>
-                                        <TableHead>Category</TableHead>
-                                        <TableHead>Price</TableHead>
-                                        <TableHead>Stock</TableHead>
-                                        <TableHead>Status</TableHead>
-                                        <TableHead></TableHead>
+                                        <TableHead>id</TableHead>
+                                        <TableHead>Image</TableHead>
+                                        <TableHead>Name</TableHead>
+                                        <TableHead>Description</TableHead>
+                                        <TableHead>Slug</TableHead>
+                                        <TableHead>Added On </TableHead>
+                                        <TableHead>Actions</TableHead>
                                     </TableRow>
                                 </TableHeader>
                                 <TableBody>
-                                    {recentProducts.map((product) => (
-                                        <TableRow key={product.id}>
+                                    {/* <pre>{JSON.stringify(categories)}</pre> */}
+                                    {categories.data.map((category, index) => (
+                                        <TableRow key={category.id}>
+                                            <TableCell>{index + 1}</TableCell>
                                             <TableCell>
-                                                <div className="flex items-center gap-3">
-                                                    <img
-                                                        src={product.image}
-                                                        alt={product.name}
-                                                        className="h-10 w-10 rounded-md object-cover"
-                                                    />
-                                                    <span className="font-medium">{product.name}</span>
-                                                </div>
+                                                 <img src={`${appUrl}/storage/${category.image}`} className='size-15 rounded shadow'/>
                                             </TableCell>
-                                            <TableCell>{product.category}</TableCell>
-                                            <TableCell>{formatCurrency(product.price)}</TableCell>
-                                            <TableCell>{product.stock}</TableCell>
-                                            <TableCell>
-                                                <Badge
-                                                    className={
-                                                        product.status === "In Stock"
-                                                            ? "bg-green-100 text-green-800 hover:bg-green-100"
-                                                            : product.status === "Low Stock"
-                                                                ? "bg-yellow-100 text-yellow-800 hover:bg-yellow-100"
-                                                                : "bg-red-100 text-red-800 hover:bg-red-100"
-                                                    }
-                                                >
-                                                    {product.status}
-                                                </Badge>
-                                            </TableCell>
+                                            <TableCell>{category.name}</TableCell>
+                                            <TableCell>{NumberFormatter(category.description)}</TableCell>
+                                            <TableCell>{category.slug}</TableCell>
+                                            <TableCell>{category.created_at}</TableCell>
                                             <TableCell>
                                                 <DropdownMenu>
                                                     <DropdownMenuTrigger asChild>
@@ -166,7 +184,7 @@ const Index = () => {
                                                     </DropdownMenuTrigger>
                                                     <DropdownMenuContent align="end">
                                                         <DropdownMenuLabel>Actions</DropdownMenuLabel>
-                                                        <DropdownMenuItem>Edit</DropdownMenuItem>
+                                                        <DropdownMenuItem onClick={() => handleOpenEditDialog(category)}>Edit</DropdownMenuItem>
                                                         <DropdownMenuItem>View details</DropdownMenuItem>
                                                         <DropdownMenuSeparator />
                                                         <DropdownMenuItem className="text-red-600">
@@ -194,10 +212,15 @@ const Index = () => {
                             </div>
                         </CardFooter>
                     </Card>
+
                 </div>
             </div>
-        </AppLayout>
+            {/* Partials */}
+            <AddCategoryDialog open={openDialog} onOpenChange={closeDialog} />
+            <EditCategoryDialog open={openEditDialog} onOpenChange={closeEditDialog} onClick={() => handleOpenEditDialog} category={category} />
+        </AppLayout >
     )
+
 }
 
 export default Index
