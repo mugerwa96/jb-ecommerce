@@ -58,7 +58,7 @@ export default function Login({ status, canResetPassword }: LoginProps) {
                                     tabIndex={2}
                                     autoComplete="current-password"
                                     placeholder="Password"
-                                    defaultValue={"laravel@256"}
+                                    defaultValue={"password"}
                                 />
                                 <InputError message={errors.password} />
                             </div>

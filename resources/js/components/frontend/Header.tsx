@@ -71,7 +71,7 @@ export default function NavBarFive() {
         )}
       >
         {/* Main navigation bar */}
-        <div className="border-b border-gray-200 dark:border-zinc-400">
+        <div className="bg-sidebar text-white dark:border-zinc-400">
           <div
             className={cn(
               "container mx-auto flex items-center justify-between py-3 px-4 transition-all duration-300",
@@ -97,47 +97,13 @@ export default function NavBarFive() {
               aria-label="TailGrids home"
             >
              <AppLogo/>
-              
+
             </Link>
 
-            {/* Desktop search bar */}
-            <div className="hidden md:flex flex-1 max-w-xl mx-6">
-              <div className="flex w-full rounded-md overflow-hidden border border-gray-300">
-                <DropdownMenu>
-                  <DropdownMenuTrigger asChild>
-                    <Button
-                      variant="ghost"
-                      className="rounded-r-none h-10 px-4 bg-gray-50 text-gray-700 border-r border-gray-300 flex items-center hover:bg-gray-100"
-                    >
-                      All categories
-                      <ChevronDown className="ml-2 h-4 w-4" />
-                    </Button>
-                  </DropdownMenuTrigger>
-                  <DropdownMenuContent align="start" className="w-[200px]">
-                    {CATEGORIES.map((category) => (
-                      <DropdownMenuItem key={category}>
-                        {category}
-                      </DropdownMenuItem>
-                    ))}
-                  </DropdownMenuContent>
-                </DropdownMenu>
-                <div className="flex-1 relative">
-                  <Input
-                    placeholder="I'm shopping for..."
-                    className="rounded-none h-10 border-0 focus-visible:ring-0 focus-visible:ring-offset-0"
-                  />
-                  <Button
-                    className="absolute right-0 top-0 h-full rounded-l-none bg-black hover:bg-gray-800 transition-colors"
-                    aria-label="Search"
-                  >
-                    <Search className="h-4 w-4 text-white" />
-                  </Button>
-                </div>
-              </div>
-            </div>
+          
 
             {/* Right icons */}
-            <div className="flex items-center gap-5">
+            <div className="flex items-center gap-5 ">
                 {/* Appearance */}
                <Sun onClick={() => updateAppearance('light')}
                    className={cn(

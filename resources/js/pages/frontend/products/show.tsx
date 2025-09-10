@@ -11,82 +11,16 @@ import {
 import SimilarProducts from "@/components/frontend/SimilarProducts";
 import { Product, SimilarProduct } from "@/types/products";
 import FrontLayout from "@/layouts/front-layout";
+import { usePage } from "@inertiajs/react";
 
 
-// Mock data
-const product: Product = {
-    id: "prod-001",
-    name: "Premium Ergonomic Office Chair",
-    price: 349.99,
-    originalPrice: 499.99,
-    rating: 4.8,
-    reviewCount: 254,
-    description:
-        "Experience unparalleled comfort with our Premium Ergonomic Office Chair, designed to provide optimal support during long working hours. Featuring adjustable lumbar support, breathable mesh back, and premium cushioning, this chair is the perfect blend of style and functionality for your workspace.",
-    features: [
-        "Adjustable height and armrests",
-        "Breathable mesh back with lumbar support",
-        "Premium cushioning with memory foam",
-        "360° swivel with smooth-rolling casters",
-        "Weight capacity up to 300 lbs",
-        "Eco-friendly materials",
-    ],
-    images: [
-        "https://images.unsplash.com/photo-1580480055273-228ff5388ef8?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1000&q=80",
-        "https://images.unsplash.com/photo-1505843490538-5133c6c7d0e1?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1000&q=80",
-        "https://images.unsplash.com/photo-1589384267710-7a170981ca78?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1000&q=80",
-        "https://images.unsplash.com/photo-1578500494198-246f612d3b3d?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1000&q=80",
-    ],
-    colors: [
-        { name: "Classic Black", value: "#000000" },
-        { name: "Platinum Gray", value: "#8e8e8e" },
-        { name: "Navy Blue", value: "#15317E" },
-        { name: "Burgundy", value: "#8C001A" },
-    ],
-    sizes: ["Standard", "Large", "Extra Large"],
-    inStock: true,
-};
 
-const similarProducts: SimilarProduct[] = [
-    {
-        id: "prod-002",
-        name: "Executive High-Back Office Chair",
-        price: 299.99,
-        rating: 4.6,
-        reviewCount: 187,
-        image:
-            "https://images.unsplash.com/photo-1579656381226-5fc0f0100c3b?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1000&q=80",
-    },
-    {
-        id: "prod-003",
-        name: "Modern Ergonomic Task Chair",
-        price: 249.99,
-        rating: 4.5,
-        reviewCount: 142,
-        image:
-            "https://images.unsplash.com/photo-1589384267710-7a170981ca78?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1000&q=80",
-    },
-    {
-        id: "prod-004",
-        name: "Designer Mesh Office Chair",
-        price: 279.99,
-        rating: 4.7,
-        reviewCount: 213,
-        image:
-            "https://images.unsplash.com/photo-1578500494198-246f612d3b3d?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1000&q=80",
-    },
-    {
-        id: "prod-005",
-        name: "Luxury Leather Executive Chair",
-        price: 399.99,
-        rating: 4.9,
-        reviewCount: 176,
-        image:
-            "https://images.unsplash.com/photo-1519947486511-46149fa0a254?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1000&q=80",
-    },
-];
 
-const ProductDetailOne = () => {
+
+
+const ProductDetailOne = ({ product }: { product: Product }) => {
+    const { appUrl } = usePage().props;
+    console.log(product)
     const [selectedImage, setSelectedImage] = useState(0);
     const [selectedColor, setSelectedColor] = useState(0);
     const [selectedSize, setSelectedSize] = useState(0);
@@ -117,21 +51,21 @@ const ProductDetailOne = () => {
                     <div className="space-y-6">
                         <div className="relative aspect-square overflow-hidden rounded-xl bg-gray-100">
                             <img
-                                src={product.images[selectedImage]}
+                                src={`${appUrl}/storage/${product.image}`}
                                 alt={product.name}
                                 className="object-cover transition-all duration-300 hover:scale-105"
-                                sizes="(max-width: 768px) 100vw, 50vw"
+                                sizes="(max-width: 268px) 100vw, 50vw"
                             />
                         </div>
 
-                        <div className="flex space-x-4 overflow-auto pb-2">
+                        {/* <div className="flex space-x-4 overflow-auto pb-2">
                             {product.images.map((image, index) => (
                                 <button
                                     key={index}
                                     onClick={() => setSelectedImage(index)}
                                     className={`relative h-20 w-20 flex-shrink-0 overflow-hidden rounded-lg ${selectedImage === index
-                                            ? "ring-2 ring-indigo-600"
-                                            : "ring-1 ring-gray-200"
+                                        ? "ring-2 ring-indigo-600"
+                                        : "ring-1 ring-gray-200"
                                         }`}
                                 >
                                     <img
@@ -142,23 +76,23 @@ const ProductDetailOne = () => {
                                     />
                                 </button>
                             ))}
-                        </div>
+                        </div> */}
                     </div>
 
                     {/* Product Info */}
                     <div className="flex flex-col space-y-6">
                         <div>
                             <h1 className="text-3xl font-bold text-gray-900">{product.name}</h1>
-                            <div className="mt-2 flex items-center">
+                            {/* <div className="mt-2 flex items-center">
                                 <div className="flex items-center">
                                     {[...Array(5)].map((_, i) => (
                                         <Star
                                             key={i}
                                             className={`h-5 w-5 ${i < Math.floor(product.rating)
-                                                    ? "text-yellow-400-yellow-400"
-                                                    : i < product.rating
-                                                        ? "text-yellow-400-yellow-400 opacity-50"
-                                                        : "text-gray-300"
+                                                ? "text-yellow-400-yellow-400"
+                                                : i < product.rating
+                                                    ? "text-yellow-400-yellow-400 opacity-50"
+                                                    : "text-gray-300"
                                                 }`}
                                         />
                                     ))}
@@ -166,37 +100,37 @@ const ProductDetailOne = () => {
                                 <p className="ml-2 text-sm text-gray-500">
                                     {product.rating} ({product.reviewCount} reviews)
                                 </p>
-                            </div>
+                            </div> */}
                         </div>
 
                         <div className="border-t border-b py-4">
                             <div className="flex items-center justify-between">
                                 <div>
                                     <p className="text-3xl font-bold text-gray-900">
-                                        ${product.price.toFixed(2)}
+                                        ${product.price}
                                     </p>
-                                    {product.originalPrice && (
+                                    {product.original_price && (
                                         <p className="text-sm text-gray-500 line-through">
-                                            ${product.originalPrice.toFixed(2)}
+                                            ${product.original_price}
                                         </p>
                                     )}
                                 </div>
                                 <div className="flex items-center">
                                     <div
-                                        className={`h-3 w-3 rounded-full ${product.inStock ? "bg-green-500" : "bg-red-500"
+                                        className={`h-3 w-3 rounded-full ${product.in_stock ? "bg-green-500" : "bg-red-500"
                                             } mr-2`}
                                     ></div>
                                     <p
-                                        className={`text-sm ${product.inStock ? "text-green-700" : "text-red-700"
+                                        className={`text-sm ${product.in_stock ? "text-green-700" : "text-red-700"
                                             }`}
                                     >
-                                        {product.inStock ? "In Stock" : "Out of Stock"}
+                                        {product.in_stock ? "In Stock" : "Out of Stock"}
                                     </p>
                                 </div>
                             </div>
                         </div>
 
-                        <div className="space-y-6">
+                        {/* <div className="space-y-6">
                             <div>
                                 <h3 className="text-sm font-medium text-gray-900">Color</h3>
                                 <div className="mt-2 flex space-x-3">
@@ -205,8 +139,8 @@ const ProductDetailOne = () => {
                                             key={index}
                                             onClick={() => setSelectedColor(index)}
                                             className={`relative h-10 w-10 rounded-full ${selectedColor === index
-                                                    ? "ring-2 ring-offset-2 ring-indigo-600"
-                                                    : ""
+                                                ? "ring-2 ring-offset-2 ring-indigo-600"
+                                                : ""
                                                 }`}
                                             title={color.name}
                                         >
@@ -227,8 +161,8 @@ const ProductDetailOne = () => {
                                             key={index}
                                             onClick={() => setSelectedSize(index)}
                                             className={`flex items-center justify-center rounded-md border px-4 py-2 text-sm font-medium ${selectedSize === index
-                                                    ? "border-indigo-600 bg-indigo-50 text-indigo-600"
-                                                    : "border-gray-200 text-gray-900 hover:bg-gray-50"
+                                                ? "border-indigo-600 bg-indigo-50 text-indigo-600"
+                                                : "border-gray-200 text-gray-900 hover:bg-gray-50"
                                                 }`}
                                         >
                                             {size}
@@ -255,7 +189,7 @@ const ProductDetailOne = () => {
                                     </button>
                                 </div>
                             </div>
-                        </div>
+                        </div> */}
 
                         <div className="flex space-x-4">
                             <button className="flex-1 rounded-md bg-indigo-600 px-4 py-3 text-sm font-medium text-white hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 transition-all duration-200">
@@ -283,20 +217,20 @@ const ProductDetailOne = () => {
 
                         <div>
                             <h3 className="text-sm font-medium text-gray-900">Features</h3>
-                            <ul className="mt-2 space-y-2">
+                            {/* <ul className="mt-2 space-y-2">
                                 {product.features.map((feature, index) => (
                                     <li key={index} className="flex items-start">
                                         <Check className="mr-2 h-5 w-5 flex-shrink-0 text-green-500" />
                                         <span className="text-gray-600">{feature}</span>
                                     </li>
                                 ))}
-                            </ul>
+                            </ul> */}
                         </div>
                     </div>
                 </div>
 
                 {/* Similar Products */}
-                <SimilarProducts similarProducts={similarProducts} />
+                {/* <SimilarProducts similarProducts={similarProducts} /> */}
             </div>
         </FrontLayout>
     );

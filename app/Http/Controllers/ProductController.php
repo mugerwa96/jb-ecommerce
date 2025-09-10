@@ -9,18 +9,13 @@ use App\Models\Product;
 use Illuminate\Http\Request;
 
 use Inertia\Inertia;
-use PhpParser\Node\Stmt\TryCatch;
+
 
 class ProductController extends Controller
 {
-    public function index(Request $request)
+    public function index()
     {
-        // if ($request->query) {
-        //     $products =ProductResource::collection(Product::where('name', 'like', '%' . $request->query . '%')->get());
-        // } else {
-            $products = ProductResource::collection(Product::with('category')->latest()->cursorPaginate(10));
-        // }
-
+        $products = ProductResource::collection(Product::with('category')->latest()->cursorPaginate(10));
         return Inertia::render('Products/Index', [
             'products' => $products,
             'categories' => CategoryResource::collection(Category::latest()->get())
@@ -31,10 +26,19 @@ class ProductController extends Controller
 
         $request->validate([
             'name' => 'required|unique:products,name',
-            'price' => 'required'
+            'price' => 'required',
+            'original_price' => 'required',
+            'category_id' => 'required',
+            'description' => 'required|string:255',
+            'is_featured' => 'required',
+            'image' => 'nullable|image|max:2048'
         ]);
 
         try {
+            // image
+            if ($request->hasFile('image')) {
+                $image = $request->file('image')->store('products', 'public');
+            }
             Product::create([
                 'name' => $request->name,
                 'price' => str_replace(',', '', $request->price),
@@ -42,8 +46,9 @@ class ProductController extends Controller
                 'colors' => $request->colors,
                 'features' => explode(',', $request->features),
                 'is_featured' => $request->is_featured ? 1 : 0,
-                'category_id' => decrypt($request->category_id),
-                'description' => $request->description
+                'category_id' => $request->category_id,
+                'description' => $request->description,
+                'image' => $image
             ]);
             return to_route('products.index');
         } catch (\Exception $th) {

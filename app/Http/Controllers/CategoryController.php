@@ -22,7 +22,7 @@ class CategoryController extends Controller
             'name' => 'required|string|max:255|unique:categories,name',
             'description' => 'required|string',
             'color' => 'required|string',
-            'image' => 'nullable|image|max:2048',
+            'image' => 'nullable|image|max:3072',
         ]);
         // image
         if($request->hasFile('image')){

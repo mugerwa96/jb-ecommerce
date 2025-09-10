@@ -16,17 +16,19 @@ class ProductResource extends JsonResource
     public function toArray(Request $request): array
     {
         return [
-            'id' => $this->id,
+            'id' =>encrypt($this->id),
             'name' => ucfirst($this->name),
             'price' => number_format($this->price),
+            'image' => $this->image,
+            'description' =>$this->description,
             'original_price'=>number_format($this->original_price),
-            'category' => [
+            'in_stock' => $this->in_stock,
+            'is_featured' =>$this->is_featured,
+            'created_at' => $this->created_at->format('D,d/m/Y'),
+              'category' => [
                 'id' => $this->category->id,
                 'name' => ucfirst($this->category->name)
             ],
-            'in_stock' => $this->in_stock,
-            'is_featured' =>$this->is_featured,
-            'created_at' => $this->created_at->format('D,d/m/Y')
         ];
     }
 }

@@ -55,14 +55,15 @@ import PrimaryButton from '@/components/custom/PrimaryButton';
 // Edit Product
 
 const Index = ({ products, categories }: { products: Products, categories: CategoryProps[] }) => {
-
+    const {appUrl} =usePage().props;
     const [openDialog, setOpenDialog] = useState(false);
     // Edit product
     const [product, setProduct] = useState<Product>();
     const [openEditDialog, setOpenEditDialog] = useState(false);
 
     // handle search
-    const handleSearch = (e: any) => {;
+    const handleSearch = (e: any) => {
+        ;
         router.get('/products', {
             query: e.target.value,
         });
@@ -122,9 +123,11 @@ const Index = ({ products, categories }: { products: Products, categories: Categ
                                     <TableRow key={product.id}>
                                         <TableCell>{index + 1}</TableCell>
                                         <TableCell>
-                                            <div className='size-4 flex justify-center items-center rounded-full bg-orange-800 p-4 text-white'>
+                                            {product.image && <img src={`${appUrl}/storage/${product.image}`} className='size-15 rounded shadow' />}
+                                            {!product.image && <div className='size-4 flex justify-center items-center rounded-full bg-orange-800 p-4 text-white'>
                                                 {product.name.slice(0, 1)}
-                                            </div>
+                                            </div>}
+
                                         </TableCell>
                                         <TableCell>{product.name.slice(0, 10)}</TableCell>
                                         <TableCell>{product.price}</TableCell>
